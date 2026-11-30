@@ -1,0 +1,181 @@
+package repository
+
+import (
+	"context"
+
+	"github.com/Tippenn/Social-Media-Project/domains/posts"
+	"github.com/Tippenn/Social-Media-Project/domains/posts/entities"
+	"github.com/Tippenn/Social-Media-Project/infrastructure/database"
+)
+
+type postsRepository struct {
+	db database.Database
+}
+
+func NewPostsRepository(db database.Database) posts.PostsRepository {
+	return postsRepository{db: db}
+}
+
+// CreateComment implements [posts.PostsRepository].
+func (repo postsRepository) CreateComment(ctx context.Context, comment_id string, post_id string, user_id string, content string) error {
+	comment := &entities.Comments{
+		Id:      comment_id,
+		Post_id: post_id,
+		User_id: user_id,
+		Content: content,
+	}
+
+	result := repo.db.GetInstance().Create(comment)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+}
+
+// CreateLike implements [posts.PostsRepository].
+func (repo postsRepository) CreateLike(ctx context.Context, like_id string, post_id string, user_id string) error {
+	like := &entities.Likes{
+		Id:      like_id,
+		Post_id: post_id,
+		User_id: user_id,
+	}
+
+	result := repo.db.GetInstance().Create(like)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+}
+
+// CreatePost implements [posts.PostsRepository].
+func (repo postsRepository) CreatePost(ctx context.Context, post_id string, user_id string, bucket_id string) error {
+	post := &entities.Posts{
+		Id:        post_id,
+		User_id:   user_id,
+		Bucket_id: bucket_id,
+	}
+
+	result := repo.db.GetInstance().Create(post)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+}
+
+// DeleteComment implements [posts.PostsRepository].
+func (repo postsRepository) DeleteComment(ctx context.Context, comment_id string) error {
+	result := repo.db.GetInstance().Delete(&entities.Comments{}, "id = ?", comment_id)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+}
+
+// DeleteLike implements [posts.PostsRepository].
+func (repo postsRepository) DeleteLike(ctx context.Context, like_id string) error {
+	result := repo.db.GetInstance().Delete(&entities.Likes{}, "id = ?", like_id)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+
+}
+
+// DeletePost implements [posts.PostsRepository].
+func (repo postsRepository) DeletePost(ctx context.Context, post_id string) error {
+	result := repo.db.GetInstance().Delete(&entities.Posts{}, "id = ?", post_id)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+}
+
+// FindComment implements [posts.PostsRepository].
+func (repo postsRepository) FindComment(ctx context.Context, comment_id string) (*entities.Comments, error) {
+	var comments *entities.Comments
+	result := repo.db.GetInstance().First(&comments, "id=?", comment_id)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return comments, nil
+}
+
+// FindLike implements [posts.PostsRepository].
+func (repo postsRepository) FindLike(ctx context.Context, like_id string) (*entities.Likes, error) {
+	var likes *entities.Likes
+	result := repo.db.GetInstance().First(&likes, "id=?", like_id)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return likes, nil
+}
+
+// FindPosts implements [posts.PostsRepository].
+func (repo postsRepository) FindPost(ctx context.Context, post_id string) (*entities.Posts, error) {
+	var post *entities.Posts
+	result := repo.db.GetInstance().First(&post, "id=?", post_id)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return post, nil
+}
+
+// GetCommentsByPostId implements [posts.PostsRepository].
+func (repo postsRepository) GetCommentsByPostId(ctx context.Context, post_id string, limit int, offset int) ([]*entities.Comments, error) {
+	var comments []*entities.Comments
+	err := repo.db.GetInstance().
+		Where(`"post_id" = ?`, post_id).
+		Order("created_at DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&comments).Error
+	if err != nil {
+		return nil, err
+	}
+
+	return comments, nil
+}
+
+// GetLikesByPostId implements [posts.PostsRepository].
+func (repo postsRepository) GetLikesByPostId(ctx context.Context, post_id string, limit int, offset int) ([]*entities.Likes, error) {
+	var likes []*entities.Likes
+	err := repo.db.GetInstance().
+		Where(`"post_id" = ?`, post_id).
+		Order("created_at DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&likes).Error
+	if err != nil {
+		return nil, err
+	}
+
+	return likes, nil
+}
+
+// GetPostsByUserId implements [posts.PostsRepository].
+func (repo postsRepository) GetPostsByUserId(ctx context.Context, user_id string, limit int, offset int) ([]*entities.Posts, error) {
+	var posts []*entities.Posts
+	err := repo.db.GetInstance().
+		Where(`"user_id" = ?`, user_id).
+		Order("created_at DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&posts).Error
+	if err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}
