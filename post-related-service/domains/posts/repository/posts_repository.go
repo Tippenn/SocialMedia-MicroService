@@ -25,7 +25,7 @@ func (repo postsRepository) CreateComment(ctx context.Context, comment_id string
 		Content: content,
 	}
 
-	result := repo.db.GetInstance().Create(comment)
+	result := repo.db.GetInstance(ctx).Create(comment)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -41,7 +41,7 @@ func (repo postsRepository) CreateLike(ctx context.Context, like_id string, post
 		User_id: user_id,
 	}
 
-	result := repo.db.GetInstance().Create(like)
+	result := repo.db.GetInstance(ctx).Create(like)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -57,7 +57,7 @@ func (repo postsRepository) CreatePost(ctx context.Context, post_id string, user
 		Bucket_id: bucket_id,
 	}
 
-	result := repo.db.GetInstance().Create(post)
+	result := repo.db.GetInstance(ctx).Create(post)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -67,7 +67,7 @@ func (repo postsRepository) CreatePost(ctx context.Context, post_id string, user
 
 // DeleteComment implements [posts.PostsRepository].
 func (repo postsRepository) DeleteComment(ctx context.Context, comment_id string) error {
-	result := repo.db.GetInstance().Delete(&entities.Comments{}, "id = ?", comment_id)
+	result := repo.db.GetInstance(ctx).Delete(&entities.Comments{}, "id = ?", comment_id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -77,7 +77,7 @@ func (repo postsRepository) DeleteComment(ctx context.Context, comment_id string
 
 // DeleteLike implements [posts.PostsRepository].
 func (repo postsRepository) DeleteLike(ctx context.Context, like_id string) error {
-	result := repo.db.GetInstance().Delete(&entities.Likes{}, "id = ?", like_id)
+	result := repo.db.GetInstance(ctx).Delete(&entities.Likes{}, "id = ?", like_id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -88,7 +88,7 @@ func (repo postsRepository) DeleteLike(ctx context.Context, like_id string) erro
 
 // DeletePost implements [posts.PostsRepository].
 func (repo postsRepository) DeletePost(ctx context.Context, post_id string) error {
-	result := repo.db.GetInstance().Delete(&entities.Posts{}, "id = ?", post_id)
+	result := repo.db.GetInstance(ctx).Delete(&entities.Posts{}, "id = ?", post_id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -99,7 +99,7 @@ func (repo postsRepository) DeletePost(ctx context.Context, post_id string) erro
 // FindComment implements [posts.PostsRepository].
 func (repo postsRepository) FindComment(ctx context.Context, comment_id string) (*entities.Comments, error) {
 	var comments *entities.Comments
-	result := repo.db.GetInstance().First(&comments, "id=?", comment_id)
+	result := repo.db.GetInstance(ctx).First(&comments, "id=?", comment_id)
 
 	if result.Error != nil {
 		return nil, result.Error
@@ -111,7 +111,7 @@ func (repo postsRepository) FindComment(ctx context.Context, comment_id string) 
 // FindLike implements [posts.PostsRepository].
 func (repo postsRepository) FindLike(ctx context.Context, like_id string) (*entities.Likes, error) {
 	var likes *entities.Likes
-	result := repo.db.GetInstance().First(&likes, "id=?", like_id)
+	result := repo.db.GetInstance(ctx).First(&likes, "id=?", like_id)
 
 	if result.Error != nil {
 		return nil, result.Error
@@ -123,7 +123,7 @@ func (repo postsRepository) FindLike(ctx context.Context, like_id string) (*enti
 // FindPosts implements [posts.PostsRepository].
 func (repo postsRepository) FindPost(ctx context.Context, post_id string) (*entities.Posts, error) {
 	var post *entities.Posts
-	result := repo.db.GetInstance().First(&post, "id=?", post_id)
+	result := repo.db.GetInstance(ctx).First(&post, "id=?", post_id)
 
 	if result.Error != nil {
 		return nil, result.Error
@@ -135,7 +135,7 @@ func (repo postsRepository) FindPost(ctx context.Context, post_id string) (*enti
 // GetCommentsByPostId implements [posts.PostsRepository].
 func (repo postsRepository) GetCommentsByPostId(ctx context.Context, post_id string, limit int, offset int) ([]*entities.Comments, error) {
 	var comments []*entities.Comments
-	err := repo.db.GetInstance().
+	err := repo.db.GetInstance(ctx).
 		Where(`"post_id" = ?`, post_id).
 		Order("created_at DESC").
 		Limit(limit).
@@ -151,7 +151,7 @@ func (repo postsRepository) GetCommentsByPostId(ctx context.Context, post_id str
 // GetLikesByPostId implements [posts.PostsRepository].
 func (repo postsRepository) GetLikesByPostId(ctx context.Context, post_id string, limit int, offset int) ([]*entities.Likes, error) {
 	var likes []*entities.Likes
-	err := repo.db.GetInstance().
+	err := repo.db.GetInstance(ctx).
 		Where(`"post_id" = ?`, post_id).
 		Order("created_at DESC").
 		Limit(limit).
@@ -167,7 +167,7 @@ func (repo postsRepository) GetLikesByPostId(ctx context.Context, post_id string
 // GetPostsByUserId implements [posts.PostsRepository].
 func (repo postsRepository) GetPostsByUserId(ctx context.Context, user_id string, limit int, offset int) ([]*entities.Posts, error) {
 	var posts []*entities.Posts
-	err := repo.db.GetInstance().
+	err := repo.db.GetInstance(ctx).
 		Where(`"user_id" = ?`, user_id).
 		Order("created_at DESC").
 		Limit(limit).
