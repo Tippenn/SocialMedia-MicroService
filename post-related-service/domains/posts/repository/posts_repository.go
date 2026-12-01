@@ -2,10 +2,12 @@ package repository
 
 import (
 	"context"
+	"time"
 
 	"github.com/Tippenn/Social-Media-Project/domains/posts"
 	"github.com/Tippenn/Social-Media-Project/domains/posts/entities"
 	"github.com/Tippenn/Social-Media-Project/infrastructure/database"
+	"gorm.io/datatypes"
 )
 
 type postsRepository struct {
@@ -65,6 +67,21 @@ func (repo postsRepository) CreatePost(ctx context.Context, post_id string, user
 	return nil
 }
 
+// CreateOutboxEvent implements [posts.PostsRepository].
+func (repo postsRepository) CreateOutboxEvent(ctx context.Context, event_id string, payload datatypes.JSON) error {
+	outboxEvent := &entities.PostsOutboxEvent{
+		Id:      event_id,
+		Payload: payload,
+	}
+
+	result := repo.db.GetInstance(ctx).Create(outboxEvent)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+}
+
 // DeleteComment implements [posts.PostsRepository].
 func (repo postsRepository) DeleteComment(ctx context.Context, comment_id string) error {
 	result := repo.db.GetInstance(ctx).Delete(&entities.Comments{}, "id = ?", comment_id)
@@ -94,6 +111,22 @@ func (repo postsRepository) DeletePost(ctx context.Context, post_id string) erro
 	}
 
 	return nil
+}
+
+// UpdateStatus implements [posts.PostsRepository].
+func (repo postsRepository) UpdateStatus(ctx context.Context, eventID string, status entities.OutboxStatus) error {
+	updates := map[string]interface{}{
+		"status": status,
+	}
+
+	if status == entities.OutboxPublished {
+		updates["published_at"] = time.Now()
+	}
+
+	return repo.db.GetInstance(ctx).
+		Model(&entities.PostsOutboxEvent{}).
+		Where("event_id = ?", eventID).
+		Updates(updates).Error
 }
 
 // FindComment implements [posts.PostsRepository].
@@ -130,6 +163,19 @@ func (repo postsRepository) FindPost(ctx context.Context, post_id string) (*enti
 	}
 
 	return post, nil
+}
+
+// FindPending implements [posts.PostsRepository].
+func (repo postsRepository) FindPendingEvent(ctx context.Context, limit int) ([]*entities.PostsOutboxEvent, error) {
+	var events []*entities.PostsOutboxEvent
+
+	err := repo.db.GetInstance(ctx).
+		Where("status = ?", entities.OutboxPending).
+		Order("created_at ASC").
+		Limit(limit).
+		Find(&events).Error
+
+	return events, err
 }
 
 // GetCommentsByPostId implements [posts.PostsRepository].

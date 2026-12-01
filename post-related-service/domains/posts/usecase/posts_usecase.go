@@ -11,7 +11,9 @@ import (
 )
 
 type postsUsecase struct {
-	repo posts.PostsRepository
+	repo             posts.PostsRepository
+	transactor       posts.Transactor
+	messagePublisher posts.MessagePublisher
 }
 
 func NewPostsUsecase(repo posts.PostsRepository) posts.PostsUsecase {

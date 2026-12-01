@@ -2,7 +2,7 @@ package wizard
 
 import "github.com/gin-gonic/gin"
 
-func Register_Server(router *gin.Engine) {
+func RegisterServer(router *gin.Engine) {
 	api := router.Group("/api/v1")
 	{
 		//Posts
